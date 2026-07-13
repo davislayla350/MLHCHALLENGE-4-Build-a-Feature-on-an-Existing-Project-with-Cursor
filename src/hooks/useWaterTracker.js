@@ -19,7 +19,9 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return defaultState()
-    return { ...defaultState(), ...JSON.parse(raw) }
+    const parsed = { ...defaultState(), ...JSON.parse(raw) }
+    parsed.days = migrateDays(parsed.days, parsed.dailyGoalMl)
+    return parsed
   } catch {
     return defaultState()
   }
@@ -29,10 +31,29 @@ function saveState(state) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
 }
 
+const DEFAULT_GOAL_ML = 2000
+
+function migrateDay(day, fallbackGoalMl = DEFAULT_GOAL_ML) {
+  return {
+    intakeMl: 0,
+    entries: [],
+    ...day,
+    goalMl: day.goalMl ?? fallbackGoalMl,
+  }
+}
+
+function migrateDays(days, fallbackGoalMl = DEFAULT_GOAL_ML) {
+  return Object.fromEntries(
+    Object.entries(days).map(([key, day]) => [key, migrateDay(day, fallbackGoalMl)]),
+  )
+}
+
 function ensureToday(state) {
   const key = todayKey()
   if (!state.days[key]) {
-    state.days[key] = { intakeMl: 0, entries: [] }
+    state.days[key] = { intakeMl: 0, entries: [], goalMl: state.dailyGoalMl }
+  } else if (state.days[key].goalMl == null) {
+    state.days[key] = { ...state.days[key], goalMl: state.dailyGoalMl }
   }
   return state
 }
@@ -43,17 +64,19 @@ function offsetDateKey(dateKey, offsetDays) {
   return date.toISOString().slice(0, 10)
 }
 
-function dayMetGoal(days, dateKey, dailyGoalMl) {
-  const intake = days[dateKey]?.intakeMl ?? 0
-  return intake >= dailyGoalMl
+function dayMetGoal(days, dateKey) {
+  const day = days[dateKey]
+  if (!day) return false
+  const goalMl = day.goalMl ?? DEFAULT_GOAL_ML
+  return day.intakeMl >= goalMl
 }
 
-/** Count consecutive days (ending today or yesterday) where intake met the daily goal. */
-export function computeStreak(days, dailyGoalMl, today = todayKey()) {
+/** Count consecutive days (ending today or yesterday) where intake met that day's goal. */
+export function computeStreak(days, today = todayKey()) {
   let streak = 0
-  let offset = dayMetGoal(days, today, dailyGoalMl) ? 0 : 1
+  let offset = dayMetGoal(days, today) ? 0 : 1
 
-  while (dayMetGoal(days, offsetDateKey(today, -offset), dailyGoalMl)) {
+  while (dayMetGoal(days, offsetDateKey(today, -offset))) {
     streak++
     offset++
   }
@@ -72,7 +95,7 @@ export function useWaterTracker() {
   const todayData = state.days[today] ?? { intakeMl: 0, entries: [] }
   const progress = Math.min((todayData.intakeMl / state.dailyGoalMl) * 100, 100)
   const goalReached = todayData.intakeMl >= state.dailyGoalMl
-  const streak = computeStreak(state.days, state.dailyGoalMl, today)
+  const streak = computeStreak(state.days, today)
 
   const addWater = useCallback((amountMl) => {
     if (amountMl <= 0) return
@@ -104,8 +127,23 @@ export function useWaterTracker() {
   }, [today])
 
   const setDailyGoal = useCallback((dailyGoalMl) => {
-    setState((prev) => ({ ...prev, dailyGoalMl: Math.max(250, dailyGoalMl) }))
-  }, [])
+    const goal = Math.max(250, dailyGoalMl)
+    setState((prev) => {
+      const next = { ...prev, dailyGoalMl: goal }
+      const todayDay = prev.days[today]
+      if (!todayDay?.entries.length) {
+        next.days = {
+          ...prev.days,
+          [today]: {
+            intakeMl: todayDay?.intakeMl ?? 0,
+            entries: todayDay?.entries ?? [],
+            goalMl: goal,
+          },
+        }
+      }
+      return next
+    })
+  }, [today])
 
   const setReminderInterval = useCallback((reminderIntervalMin) => {
     setState((prev) => ({
@@ -121,7 +159,7 @@ export function useWaterTracker() {
   const resetToday = useCallback(() => {
     setState((prev) => {
       const next = { ...prev, days: { ...prev.days } }
-      next.days[today] = { intakeMl: 0, entries: [] }
+      next.days[today] = { intakeMl: 0, entries: [], goalMl: prev.dailyGoalMl }
       return next
     })
   }, [today])
