@@ -1,21 +1,43 @@
-CHALLENGE 4: Build a Feature on an Existing Project
-Level: Advanced
-Use Cursor’s Agent to add a real, multi-file feature on top of an existing codebase. Always check cursor.com/docs for the latest.
+# HydroTrack — Water Reminder App
 
-What are we building?
-Real engineering: adding a feature to code you didn’t write from scratch. You’ll use Cursor’s Agent, which can plan a change, edit multiple files, and run things to verify — so you can ship a feature that touches more than one file without getting lost.
+A beautiful, lightweight web app that helps you stay hydrated with daily tracking and gentle reminders.
 
-How it works
-Go to cursor.com and click Download (it auto-detects your OS).
-Pick a project — yours, or clone an open-source repo you like.
-Describe the feature — tell the Agent what you want, not how to do it.
-Let the Agent work across files — it plans, edits, and checks its work.
-Review and refine — you’re still the engineer; read the diff and adjust.
-Steps
-Open an existing project in Cursor (or clone one from GitHub and open it).
-Open the Agent (Cmd/Ctrl + I) — this is the mode that can edit multiple files and run commands.
-Describe the feature in plain English, e.g., “Add a search bar that filters the list of items by name” or “Add CSV export to the reports page.”
-Let the Agent plan and make the changes. Review each edit it proposes.
-Run the app to confirm the feature works. Ask the Agent to fix anything that’s off.
-Commit your change and open a pull request.
-Submit: Link us to the PR or diff of the new feature, plus a note on how you prompted the agent.
+## Features
+
+- **Daily water goal** — Default 2,000 ml, fully customizable
+- **Quick logging** — Preset buttons (125, 250, 500, 750 ml) plus custom amounts
+- **Visual progress** — Animated water bottle and progress bar
+- **Reminders** — Browser notifications at your chosen interval (30 min – 2 hours)
+- **Today's log** — See every entry with timestamps
+- **Local persistence** — All data saved in your browser (no account needed)
+
+## Getting started
+
+```bash
+cd water-reminder
+npm install
+npm run dev
+```
+
+Open the URL shown in your terminal (usually `http://localhost:5173`).
+
+### Enable reminders
+
+1. Click **Enable notifications** in Settings
+2. Allow notifications when your browser prompts you
+3. Keep the tab open (or pinned) for interval-based reminders
+
+Use **Test reminder** to preview a notification instantly.
+
+## Build for production
+
+```bash
+npm run build
+npm run preview
+```
+
+## Tech stack
+
+- React 19 + Vite
+- Browser Notification API
+- localStorage for persistence
