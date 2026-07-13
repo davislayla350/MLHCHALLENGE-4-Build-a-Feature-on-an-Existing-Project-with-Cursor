@@ -192,6 +192,38 @@
   color: var(--text-muted);
 }
 
+.streak-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.75rem;
+  padding: 0.4rem 0.85rem;
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.15), rgba(234, 88, 12, 0.08));
+  border: 1px solid rgba(251, 146, 60, 0.35);
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fdba74;
+}
+
+.streak-counter__icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.streak-counter__value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fb923c;
+}
+
+.streak-counter__label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
 .progress-bar {
   height: 8px;
   background: var(--bg-elevated);
