@@ -40,6 +40,7 @@ function App() {
           intakeMl={tracker.intakeMl}
           goalMl={tracker.dailyGoalMl}
           goalReached={tracker.goalReached}
+          streak={tracker.streak}
         />
 
         <IntakeButtons

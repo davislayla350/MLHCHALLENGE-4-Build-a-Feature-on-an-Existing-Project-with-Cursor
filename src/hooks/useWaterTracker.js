@@ -37,6 +37,30 @@ function ensureToday(state) {
   return state
 }
 
+function offsetDateKey(dateKey, offsetDays) {
+  const date = new Date(`${dateKey}T12:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + offsetDays)
+  return date.toISOString().slice(0, 10)
+}
+
+function dayMetGoal(days, dateKey, dailyGoalMl) {
+  const intake = days[dateKey]?.intakeMl ?? 0
+  return intake >= dailyGoalMl
+}
+
+/** Count consecutive days (ending today or yesterday) where intake met the daily goal. */
+export function computeStreak(days, dailyGoalMl, today = todayKey()) {
+  let streak = 0
+  let offset = dayMetGoal(days, today, dailyGoalMl) ? 0 : 1
+
+  while (dayMetGoal(days, offsetDateKey(today, -offset), dailyGoalMl)) {
+    streak++
+    offset++
+  }
+
+  return streak
+}
+
 export function useWaterTracker() {
   const [state, setState] = useState(loadState)
 
@@ -48,6 +72,7 @@ export function useWaterTracker() {
   const todayData = state.days[today] ?? { intakeMl: 0, entries: [] }
   const progress = Math.min((todayData.intakeMl / state.dailyGoalMl) * 100, 100)
   const goalReached = todayData.intakeMl >= state.dailyGoalMl
+  const streak = computeStreak(state.days, state.dailyGoalMl, today)
 
   const addWater = useCallback((amountMl) => {
     if (amountMl <= 0) return
@@ -109,6 +134,7 @@ export function useWaterTracker() {
     entries: todayData.entries,
     progress,
     goalReached,
+    streak,
     addWater,
     undoLast,
     setDailyGoal,
